@@ -7,7 +7,13 @@ import kayel.app.kats.ui.KatsApp
 
 fun main() = application {
     val appComponent = createAppComponent()
-    Window(onCloseRequest = ::exitApplication, title = "Kats") {
+    Window(
+        onCloseRequest = {
+            appComponent.katsViewModel.onCleared()
+            exitApplication()
+        },
+        title = "Kats",
+    ) {
         KatsApp(viewModel = appComponent.katsViewModel)
     }
 }

@@ -17,4 +17,9 @@ class MainActivity : ComponentActivity() {
             KatsApp(viewModel = appComponent.katsViewModel)
         }
     }
+
+    override fun onDestroy() {
+        appComponent.katsViewModel.onCleared()
+        super.onDestroy()
+    }
 }

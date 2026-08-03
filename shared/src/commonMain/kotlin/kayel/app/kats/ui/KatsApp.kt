@@ -22,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import kayel.app.kats.presentation.KatsUiState
 import kayel.app.kats.presentation.KatsViewModel
 
@@ -54,16 +56,26 @@ private val Purple200 = Color(0xFFD8B4FE)
 
 @Composable
 fun KatsApp(viewModel: KatsViewModel) {
-    val uiState by viewModel.uiState.collectAsState()
-    KatsScreen(
-        uiState = uiState,
-        onTagChanged = viewModel::onTagChanged,
-        onCaptionChanged = viewModel::onCaptionChanged,
-        onRefresh = viewModel::refreshCat,
-        onSurprise = viewModel::surpriseMe,
-        onReset = viewModel::reset,
-        onRetry = viewModel::retry,
-    )
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Purple700,
+            secondary = Pink500,
+            background = Purple950,
+            surface = Purple900,
+        ),
+    ) {
+        val uiState by viewModel.uiState.collectAsState()
+        KatsScreen(
+            uiState = uiState,
+            onTagChanged = viewModel::onTagChanged,
+            onCaptionChanged = viewModel::onCaptionChanged,
+            onRefresh = viewModel::refreshCat,
+            onSurprise = viewModel::surpriseMe,
+            onReset = viewModel::reset,
+            onRetry = viewModel::retry,
+            onImageError = viewModel::onImageLoadError,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,6 +88,7 @@ fun KatsScreen(
     onSurprise: () -> Unit,
     onReset: () -> Unit,
     onRetry: () -> Unit,
+    onImageError: () -> Unit,
 ) {
     val background = Brush.verticalGradient(
         colors = listOf(Purple950, Purple900, Color(0xFF120A22)),
@@ -107,7 +120,7 @@ fun KatsScreen(
                 textAlign = TextAlign.Center,
             )
 
-            CatMediaCard(uiState = uiState, onRetry = onRetry)
+            CatMediaCard(uiState = uiState, onRetry = onRetry, onImageError = onImageError)
 
             ControlsCard(
                 uiState = uiState,
@@ -127,6 +140,7 @@ fun KatsScreen(
 private fun CatMediaCard(
     uiState: KatsUiState,
     onRetry: () -> Unit,
+    onImageError: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -152,6 +166,9 @@ private fun CatMediaCard(
                     contentDescription = uiState.currentGif.altText,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
+                    onState = { state ->
+                        if (state is AsyncImagePainter.State.Error) onImageError()
+                    },
                 )
                 else -> Text("Waiting for a cat...", color = Purple200)
             }

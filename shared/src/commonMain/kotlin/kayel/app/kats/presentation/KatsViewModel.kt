@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Inject
 
@@ -72,6 +73,19 @@ class KatsViewModel @Inject constructor(
 
     fun retry() {
         refreshCat()
+    }
+
+    fun onImageLoadError() {
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                errorMessage = "Could not load the cat GIF. Check your connection and try again.",
+            )
+        }
+    }
+
+    fun onCleared() {
+        scope.cancel()
     }
 
     private fun loadTags() {

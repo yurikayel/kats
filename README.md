@@ -26,31 +26,33 @@ kats/
 
 ## Requirements
 
-- JDK 17+ (21 recommended)
+- **JDK 17+** to run Gradle (bytecode targets JVM 11)
 - Android SDK (for `androidApp` only)
 - `local.properties` with `sdk.dir=...` (not committed)
 
 ## Run
 
 ```bash
-# Android
+# Windows
+.\gradlew.bat :androidApp:installDebug
+.\gradlew.bat :desktopApp:run
+.\gradlew.bat :webApp:wasmJsBrowserDevelopmentRun
+
+# macOS / Linux
 ./gradlew :androidApp:installDebug
-
-# Desktop
 ./gradlew :desktopApp:run
-
-# Web (development server)
 ./gradlew :webApp:wasmJsBrowserDevelopmentRun
-
-# Web (static bundle)
-./gradlew :webApp:wasmJsBrowserDistribution
 ```
+
+Cat images from [cataas.com](https://cataas.com) — third-party API, subject to their terms.
 
 ## Tests
 
 ```bash
-./gradlew :shared:cleanAllTests :shared:allTests
+.\gradlew.bat :shared:allTests
 ```
+
+Runs JVM desktop unit tests (`commonTest`). Android/Wasm targets are compiled in CI but not unit-tested yet.
 
 ## Legacy repos
 
